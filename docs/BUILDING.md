@@ -101,6 +101,6 @@ Secrets are not passed to pull requests from forks, so those only build the debu
 ## Publishing a release
 
 1. Update `versionCode` and `versionName` in `app/build.gradle.kts`, and `CHANGELOG.md`.
-2. Merge into `main`, then tag: `git tag v0.2.0 && git push origin v0.2.0`.
+2. Merge into `main`, then tag: `git tag v0.3.0 && git push origin v0.3.0`.
 3. Download `matou-release-apk` from the tag's workflow run and attach it to a new GitHub release,
    with the changelog section as release notes.
