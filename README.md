@@ -27,7 +27,7 @@ routers and embedded boards, Matou brings that workflow to your phone: a list of
 connect, credentials and keys stored safely, commands sent automatically on login, and a terminal
 that renders `vim`, `htop`, `tmux` and `mc` correctly.
 
-> **Status:** early prototype (v0.2.0).
+> **Status:** early prototype (v0.3.0).
 >
 > **Independent project.** Matou takes its ideas from KiTTY, but it is a separate application
 > written from scratch in Kotlin. It shares no code with KiTTY or PuTTY and is not affiliated with,

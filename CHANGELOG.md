@@ -6,6 +6,8 @@ All notable changes to Matou are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 ### Added
 - **USB serial sessions**: a new *Serial (USB)* protocol turns the phone into a serial terminal with a
   cheap USB OTG adapter, without root. Supports CH340/CH341, CP210x, FTDI, PL2303 and CDC-ACM boards
@@ -55,6 +57,7 @@ First prototype (not published as a release; included in 0.1.1).
 
 
 
-[Unreleased]: https://github.com/ajefr/Matou_Android/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ajefr/Matou_Android/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ajefr/Matou_Android/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ajefr/Matou_Android/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/ajefr/Matou_Android/releases/tag/v0.1.1
