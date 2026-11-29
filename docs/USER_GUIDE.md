@@ -1,6 +1,6 @@
 # Matou user guide
 
-Matou is an Android SSH / Telnet client inspired by [KiTTY](https://github.com/cyd01/KiTTY), the
+Matou is an Android SSH / Telnet / USB serial client inspired by [KiTTY](https://github.com/cyd01/KiTTY), the
 PuTTY fork. If you know KiTTY, you will recognize saved sessions, auto-login and startup commands
 (KiTTY's *autocommand*). Matou is an independent project, not affiliated with KiTTY or PuTTY.
 
@@ -14,6 +14,7 @@ PuTTY fork. If you know KiTTY, you will recognize saved sessions, auto-login and
 - [Host keys](#host-keys)
 - [Port forwarding](#port-forwarding)
 - [Telnet and raw TCP](#telnet-and-raw-tcp)
+- [USB serial](#usb-serial)
 - [Startup commands](#startup-commands)
 - [Using the terminal](#using-the-terminal)
 - [Tabs and the menu](#tabs-and-the-menu)
@@ -42,14 +43,15 @@ The home screen lists your saved sessions, most recently used first.
 | Field | Notes |
 |---|---|
 | Name | Optional. Defaults to `user@host`. |
-| Protocol | SSH, Telnet or raw TCP. Changing it updates the default port (22 / 23). |
+| Protocol | SSH, Telnet, raw TCP or Serial (USB). Changing it updates the default port (22 / 23). |
 | Host, Port | Host name, IPv4 or IPv6 address. |
 | User | For SSH, asked at connection time if empty. For Telnet, sent on the login prompt. |
 | Password | Leave empty to be asked each time. The eye icon shows or hides what you type. |
 | Private key | SSH only. See [Private keys](#private-keys). |
 | Passphrase | Passphrase of the private key. Leave empty to be asked. |
 | Startup commands | One command per line, sent after login. |
-| Login / password prompt | Telnet only. Text that triggers auto-login (default `login:` and `password:`). |
+| Serial settings | Serial only: adapter, speed, data bits, parity, stop bits, flow control, local echo. See [USB serial](#usb-serial). |
+| Login / password prompt | Telnet and serial. Text that triggers auto-login (default `login:` and `password:`). |
 | Port forwarding | SSH only. See [Port forwarding](#port-forwarding). |
 | Theme, font size | Colors and text size for this session. |
 | Terminal type | Value of `$TERM` announced to the server (default `xterm-256color`). |
@@ -71,6 +73,8 @@ alex@[2001:db8::1]:22         IPv6
 telnet://192.168.1.1          Telnet, port 23
 telnet://router:2323          Telnet on port 2323
 raw://10.0.0.5:4001           Raw TCP (serial-over-IP servers, MUD…)
+serial://115200               USB serial, first adapter found, 115200 8N1
+serial://9600 7E1             USB serial at 9600 bauds, 7 data bits, even parity
 ```
 
 Quick connections are not saved.
@@ -143,6 +147,56 @@ example `Username:` on Cisco equipment.
 servers (ser2net), MUDs, or debugging text protocols.
 
 > Telnet sends everything, passwords included, in clear text. Prefer SSH whenever the device supports it.
+
+## USB serial
+
+Matou can be a pocket serial terminal: plug a USB serial adapter into the phone and talk to the
+console port of a router, switch, NAS, single-board computer or microcontroller. No root is needed.
+
+**What you need**
+
+- A phone with USB OTG (host mode). Almost all recent phones have it.
+- A USB OTG adapter or cable (USB-C or micro-USB to USB-A), unless the adapter already has the right plug.
+- A USB serial adapter or board. Supported chips:
+
+  | Chip | Typical hardware |
+  |---|---|
+  | CH340 / CH341 | The cheapest adapters (about 2 €), Arduino Nano clones, many ESP8266 / ESP32 boards |
+  | CP210x (CP2102, CP2104…) | Common adapters, ESP32 DevKit boards |
+  | FTDI (FT232R, FT2232H, FT230X…) | Quality adapters, Cisco-style console cables |
+  | PL2303 | Older adapters and console cables |
+  | CDC-ACM | Arduino Uno / Leonardo, Raspberry Pi Pico, STM32, ESP32-S2/S3/C3 native USB |
+
+  For an RS-232 port (DB9, Cisco RJ45 console), use an adapter with an RS-232 level shifter, not a
+  bare 3.3 V / 5 V TTL adapter. For TTL boards, cross TX and RX and connect GND.
+
+**Creating a session**
+
+1. Tap **＋**, choose **Serial (USB)** as the protocol.
+2. Plug the adapter, tap **Refresh** and pick it in the list, or leave **Automatic** to use the first
+   adapter found. Matou remembers the adapter by its USB vendor and product IDs.
+3. Set the speed (for example 9600 for most network equipment, 115200 for Linux boards and ESP32) and
+   the frame format (8N1 by default).
+4. Tap the session. The first time, Android asks to allow Matou to use the USB device.
+
+When you plug an adapter, Android may also offer to open Matou. If you tick *Always open Matou*, it
+won't ask for USB access again for this adapter.
+
+**Settings**
+
+| Setting | Notes |
+|---|---|
+| Speed | Any value from 50 to 12,000,000 bauds; the list offers the common ones. Not every chip can do every speed. |
+| Data bits, parity, stop bits | 8N1 by default. Use 7E1 for some old equipment. |
+| Flow control | None by default. RTS/CTS and DTR/DSR need the wires on the adapter. XON/XOFF works on any adapter. Matou tells you if the chip cannot do the one you chose. |
+| Local echo | Shows what you type, for devices that don't echo characters back. |
+| User, password, prompts | Auto-login on the console's `login:` / `password:` prompts, like Telnet. |
+
+Matou turns DTR and RTS on when it opens the port, like PuTTY and `screen`. On Arduino boards this
+resets the board, so you see its startup messages.
+
+**Unplugging**: the terminal shows *adapter unplugged*. Plug it back and press <kbd>Enter</kbd> to
+reopen the port. Serial sessions stay open in the background like network sessions.
 
 ## Startup commands
 
@@ -290,4 +344,8 @@ connections drop when the screen is off, exempt Matou from battery optimization 
 | Colors look wrong or the layout is broken | Set **Terminal type** to `xterm-256color`, or `xterm` / `vt100` on very old systems. |
 | Lines are cut or wrap badly after a rotation | Most programs redraw on resize. Press Ctrl+L or run `reset`. |
 | Telnet auto-login does nothing | Adjust the login and password prompt texts to match what the device prints. |
+| `no USB serial adapter found` | Check the OTG cable and that OTG is enabled (some phones have a setting for it). Try another cable: some only charge. |
+| `USB access refused` | Reopen the session and allow access, or tick *Always open Matou* when Android asks after plugging the adapter. |
+| Serial output is garbage | Wrong speed or frame format. Try 9600 and 115200, and 8N1. |
+| Nothing appears on a serial console | Press <kbd>Enter</kbd>. Check TX/RX crossing and GND. Enable **Local echo** if your typing is not shown. |
 | The connection drops in the background | See [Background connections](#background-connections), and set a keep-alive (for example 30 s). |

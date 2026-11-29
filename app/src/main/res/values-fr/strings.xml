@@ -31,7 +31,7 @@
     <string name="copy_suffix">%1$s (copie)</string>
     <string name="delete_confirm">Supprimer « %1$s » ?</string>
     <string name="quick_connect">Connexion rapide</string>
-    <string name="quick_connect_hint">utilisateur@hôte:port  ou  telnet://hôte</string>
+    <string name="quick_connect_hint">utilisateur@hôte:port, telnet://hôte ou serial://115200</string>
     <string name="connect">Connecter</string>
     <string name="menu_open_sessions">Ouvertes (%1$d)</string>
     <string name="menu_quit">Quitter</string>
@@ -177,4 +177,41 @@
     <string name="log_stopped">Journal arrêté : %1$s</string>
     <string name="log_failed">Échec du journal : %1$s</string>
     <string name="log_create_failed">impossible de créer le fichier journal</string>
+
+    <!-- Port série USB -->
+    <string name="proto_serial">Série (USB)</string>
+    <string name="serial_adapter">Adaptateur USB série</string>
+    <string name="serial_refresh">Actualiser</string>
+    <string name="serial_auto">Automatique (premier adaptateur branché)</string>
+    <string name="serial_unplugged">%1$s, non branché</string>
+    <string name="serial_help">Aucun adaptateur détecté. Branchez un adaptateur USB série (CH340, CP2102, FTDI, PL2303) ou une carte (Arduino, ESP32, Pico) avec un câble USB OTG, puis touchez Actualiser.</string>
+    <plurals name="serial_found">
+        <item quantity="one">%1$d port série détecté</item>
+        <item quantity="many">%1$d ports série détectés</item>
+        <item quantity="other">%1$d ports série détectés</item>
+    </plurals>
+    <string name="hint_baud">Vitesse (bauds)</string>
+    <string name="serial_data_bits">%1$d bits de données</string>
+    <string name="serial_stop_bits">%1$s bit(s) d\'arrêt</string>
+    <string name="parity_none">Sans parité</string>
+    <string name="parity_odd">Parité impaire</string>
+    <string name="parity_even">Parité paire</string>
+    <string name="parity_mark">Parité mark</string>
+    <string name="parity_space">Parité space</string>
+    <string name="flow_none">Sans contrôle de flux</string>
+    <string name="flow_named">Contrôle de flux : %1$s</string>
+    <string name="opt_local_echo">Écho local (afficher ce qui est tapé)</string>
+    <string name="error_bad_baud">Vitesse invalide</string>
+    <string name="term_opening_serial">Série : ouverture de %1$s à %2$s…</string>
+    <string name="serial_opened">%1$s ouvert, %2$s</string>
+    <string name="serial_no_usb_host">cet appareil ne gère pas l\'USB hôte</string>
+    <string name="serial_no_adapter">aucun adaptateur USB série trouvé. Vérifiez le câble OTG</string>
+    <string name="serial_adapter_missing">l\'adaptateur %1$s n\'est pas branché</string>
+    <string name="serial_permission_denied">accès USB refusé</string>
+    <string name="serial_open_failed">impossible d\'ouvrir l\'adaptateur USB</string>
+    <string name="serial_unsupported">réglages %1$s non pris en charge par cet adaptateur</string>
+    <string name="serial_flow_unsupported">Contrôle de flux %1$s non pris en charge par cet adaptateur, ignoré</string>
+    <string name="serial_detached">adaptateur débranché</string>
+    <string name="serial_lost">liaison série perdue</string>
+    <string name="serial_plugged">%1$s branché. Ouvrez une session Série pour l\'utiliser.</string>
 </resources>

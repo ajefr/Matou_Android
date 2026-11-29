@@ -13,8 +13,8 @@ android {
         applicationId = "fr.ajefr.matou"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.3.0"
     }
 
     // Clé de release fournie par variables d'environnement (secrets GitHub en CI) ;
@@ -63,6 +63,8 @@ dependencies {
     implementation("com.github.mwiede:jsch:2.27.9")
     // Fournit Ed25519/X25519 et Argon2 (clés .ppk v3) sur les anciennes versions d'Android
     implementation("org.bouncycastle:bcprov-jdk18on:1.80")
+    // Sessions série sur adaptateur USB OTG (CH340, CP210x, FTDI, PL2303, CDC-ACM), sans root
+    implementation(project(":usbserial"))
 
     // Captures d'écran générées sans appareil (rendu natif Robolectric) : ./gradlew :app:testDebugUnitTest
     testImplementation("junit:junit:4.13.2")

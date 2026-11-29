@@ -6,6 +6,16 @@ All notable changes to Matou are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **USB serial sessions**: a new *Serial (USB)* protocol turns the phone into a serial terminal with a
+  cheap USB OTG adapter, without root. Supports CH340/CH341, CP210x, FTDI, PL2303 and CDC-ACM boards
+  (Arduino, ESP32, Raspberry Pi Pico). Speed, data bits, parity, stop bits, flow control
+  (RTS/CTS, DTR/DSR, XON/XOFF) and local echo per session; auto-login and startup commands like Telnet;
+  `serial://115200 8N1` in quick connect. Android offers to open Matou when an adapter is plugged in,
+  and the terminal reports when it is unplugged (<kbd>Enter</kbd> reopens it)
+- Drivers from [usb-serial-for-android](https://github.com/mik3y/usb-serial-for-android) 3.9.0 (MIT),
+  vendored in `usbserial/`
+
 ## [0.2.0] - 2026-11-27
 
 ### Added
