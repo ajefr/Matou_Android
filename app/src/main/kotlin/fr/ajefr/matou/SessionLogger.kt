@@ -103,7 +103,7 @@ class SessionLogger private constructor(
             }
             val logger = SessionLogger(BufferedOutputStream(stream, 16 * 1024), name, location, mode == MODE_RAW)
             val date = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(now)
-            logger.mark("=~=~=~= Matou log $date ${profile.protocol.name.lowercase()} ${profile.displayName()} (${profile.host}:${profile.port}) =~=~=~=\n")
+            logger.mark("=~=~=~= Matou log $date ${profile.protocol.name.lowercase()} ${profile.displayName()} (${if (profile.protocol == Protocol.SERIAL) profile.serialConfig().describe() else "${profile.host}:${profile.port}"}) =~=~=~=\n")
             return logger
         }
     }

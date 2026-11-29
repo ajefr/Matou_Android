@@ -6,6 +6,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -49,6 +50,12 @@ class SessionsActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+
+        // Lancée par Android au branchement d'un adaptateur USB série (filtre du manifeste).
+        if (intent?.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) {
+            val name = SerialDevices.list(this).firstOrNull()?.let { SerialDevices.name(it.driver) } ?: "USB"
+            Toast.makeText(this, getString(R.string.serial_plugged, name), Toast.LENGTH_LONG).show()
         }
     }
 

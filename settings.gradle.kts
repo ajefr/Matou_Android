@@ -21,4 +21,6 @@ rootProject.name = "Matou"
 include(":core")
 if (System.getenv("MATOU_CORE_ONLY") == null) {
     include(":app")
+    // Pilotes des adaptateurs USB série (usb-serial-for-android, MIT, copie vendorisée)
+    include(":usbserial")
 }

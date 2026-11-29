@@ -37,7 +37,7 @@
     <string name="copy_suffix">%1$s (copy)</string>
     <string name="delete_confirm">Delete “%1$s”?</string>
     <string name="quick_connect">Quick connect</string>
-    <string name="quick_connect_hint">user@host:port  or  telnet://host</string>
+    <string name="quick_connect_hint">user@host:port, telnet://host or serial://115200</string>
     <string name="connect">Connect</string>
     <string name="menu_open_sessions">Open (%1$d)</string>
     <string name="menu_quit">Quit</string>
@@ -186,4 +186,40 @@
     <string name="log_stopped">Logging stopped: %1$s</string>
     <string name="log_failed">Logging failed: %1$s</string>
     <string name="log_create_failed">cannot create the log file</string>
+
+    <!-- USB serial -->
+    <string name="proto_serial">Serial (USB)</string>
+    <string name="serial_adapter">USB serial adapter</string>
+    <string name="serial_refresh">Refresh</string>
+    <string name="serial_auto">Automatic (first adapter plugged in)</string>
+    <string name="serial_unplugged">%1$s, not plugged in</string>
+    <string name="serial_help">No adapter detected. Plug a USB serial adapter (CH340, CP2102, FTDI, PL2303) or a board (Arduino, ESP32, Pico) through a USB OTG cable, then tap Refresh.</string>
+    <plurals name="serial_found">
+        <item quantity="one">%1$d serial port detected</item>
+        <item quantity="other">%1$d serial ports detected</item>
+    </plurals>
+    <string name="hint_baud">Speed (baud)</string>
+    <string name="serial_data_bits">%1$d data bits</string>
+    <string name="serial_stop_bits">%1$s stop bit(s)</string>
+    <string name="parity_none">No parity</string>
+    <string name="parity_odd">Odd parity</string>
+    <string name="parity_even">Even parity</string>
+    <string name="parity_mark">Mark parity</string>
+    <string name="parity_space">Space parity</string>
+    <string name="flow_none">No flow control</string>
+    <string name="flow_named">Flow control: %1$s</string>
+    <string name="opt_local_echo">Local echo (show what you type)</string>
+    <string name="error_bad_baud">Invalid speed</string>
+    <string name="term_opening_serial">Serial: opening %1$s at %2$s…</string>
+    <string name="serial_opened">%1$s open, %2$s</string>
+    <string name="serial_no_usb_host">this device has no USB host support</string>
+    <string name="serial_no_adapter">no USB serial adapter found. Check the OTG cable</string>
+    <string name="serial_adapter_missing">adapter %1$s is not plugged in</string>
+    <string name="serial_permission_denied">USB access refused</string>
+    <string name="serial_open_failed">cannot open the USB adapter</string>
+    <string name="serial_unsupported">settings %1$s not supported by this adapter</string>
+    <string name="serial_flow_unsupported">Flow control %1$s not supported by this adapter, ignored</string>
+    <string name="serial_detached">adapter unplugged</string>
+    <string name="serial_lost">serial link lost</string>
+    <string name="serial_plugged">%1$s plugged in. Open a Serial session to use it.</string>
 </resources>

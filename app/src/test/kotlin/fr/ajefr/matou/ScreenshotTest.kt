@@ -40,6 +40,8 @@ class ScreenshotTest {
             Profile(name = "VPS (Debian)", host = "vps.example.com", port = 2222, username = "root", lastUsed = 3),
             Profile(name = "Router", protocol = Protocol.TELNET, host = "192.168.1.1", port = 23, username = "admin", lastUsed = 2),
             Profile(name = "ser2net console", protocol = Protocol.RAW, host = "10.0.0.5", port = 4001, lastUsed = 1),
+            Profile(name = "ESP32 console", protocol = Protocol.SERIAL, port = 0, serialDevice = "10c4:ea60",
+                serialDeviceName = "CP2102", baudRate = 115200, lastUsed = 0),
         ))
     }
 
@@ -102,6 +104,35 @@ class ScreenshotTest {
         return s
     }
 
+    private fun serialSession(): TerminalSession {
+        val p = Profile(name = "ESP32 console", protocol = Protocol.SERIAL, serialDevice = "10c4:ea60",
+            serialDeviceName = "CP2102", theme = Themes.DEFAULT.name, fontSize = 11f)
+        val s = TerminalSession(org.robolectric.RuntimeEnvironment.getApplication(), p)
+        val e = "\u001b"
+        s.terminal.feed(buildString {
+            append("${e}[2mSerial: opening CP2102 at 115200 8N1…${e}[0m\r\n")
+            append("${e}[36mCP2102 (10c4:ea60) open, 115200 8N1${e}[0m\r\n")
+            append("ets Jun  8 2016 00:22:57\r\n\r\n")
+            append("rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)\r\n")
+            append("configsip: 0, SPIWP:0xee\r\n")
+            append("mode:DIO, clock div:2\r\n")
+            append("entry 0x400805e4\r\n")
+            append("${e}[0;32mI (31) boot: ESP-IDF v5.2.1 2nd stage bootloader${e}[0m\r\n")
+            append("${e}[0;32mI (31) boot: chip revision: v3.0${e}[0m\r\n")
+            append("${e}[0;32mI (245) cpu_start: Pro cpu start user code${e}[0m\r\n")
+            append("${e}[0;32mI (263) app_init: Project name:     weather-station${e}[0m\r\n")
+            append("${e}[0;33mW (412) wifi: connecting to \"home\"…${e}[0m\r\n")
+            append("${e}[0;32mI (1630) wifi: got ip 192.168.1.42${e}[0m\r\n")
+            append("${e}[0;32mI (1702) sensor: BME280 found at 0x76${e}[0m\r\n")
+            append("temp=21.4C hum=48% press=1013.2hPa\r\n")
+            append("temp=21.5C hum=48% press=1013.2hPa\r\n\r\n")
+            append("esp32> help\r\n")
+            append("  status   reboot   wifi   sensor   log\r\n")
+            append("esp32> ")
+        })
+        return s
+    }
+
     private fun terminalShot(sessions: List<TerminalSession>, current: Int, name: String) {
         SessionManager.sessions.clear()
         SessionManager.sessions += sessions
@@ -157,5 +188,21 @@ class ScreenshotTest {
         val ctl = Robolectric.buildActivity(EditSessionActivity::class.java, intent).setup()
         ShadowLooper.idleMainLooper()
         save(ctl.get().window.decorView, "06-editor-fr")
+    }
+
+    @Test @Config(qualifiers = "en-w400dp-h720dp-xhdpi") fun serialTerminal() {
+        assumeTrue(outDir != null)
+        terminalShot(listOf(serialSession()), 0, "07-serial")
+    }
+
+    @Test fun serialEditorScreen() {
+        assumeTrue(outDir != null)
+        sampleProfiles()
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        val id = ProfileStore(app).load().first { it.protocol == Protocol.SERIAL }.id
+        val intent = android.content.Intent(app, EditSessionActivity::class.java).putExtra(EditSessionActivity.EXTRA_ID, id)
+        val ctl = Robolectric.buildActivity(EditSessionActivity::class.java, intent).setup()
+        ShadowLooper.idleMainLooper()
+        save(ctl.get().window.decorView, "08-serial-editor")
     }
 }
