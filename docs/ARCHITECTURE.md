@@ -11,6 +11,7 @@ core/                     Pure Kotlin, no Android dependency, unit-tested on the
   AutoResponder.kt        Prompt → answer rules used for Telnet auto-login
   LogFilter.kt            Raw output → printable text for session logs (streaming UTF-8, escapes removed)
   Scp.kt                  SCP protocol (single file, both directions) over any pair of streams
+  SerialConfig.kt         Serial line settings (speed, frame, flow control) and the "115200 8N1" notation
 
 app/                      The Android application
   SessionsActivity.kt     Home screen: saved sessions, quick connect
@@ -20,18 +21,22 @@ app/                      The Android application
   ExtraKeysView.kt        Esc / Ctrl / Alt / arrows / F-keys bar
   TerminalSession.kt      One connection: transport + emulator + reader thread; SessionManager
   Transport.kt            SshTransport (JSch), SocketTransport (Telnet / raw TCP)
+  SerialTransport.kt      SerialTransport (USB OTG serial adapters), USB permission and unplug handling
   FilesActivity.kt        SFTP browser and SCP fallback over the tab's SSH session
   SessionLogger.kt        Session log files (Storage Access Framework folder or app folder)
   Profile.kt              Session model, JSON store, Keystore encryption of secrets
   ConnectionService.kt    Foreground service keeping connections alive
   Themes.kt               Color themes
   PasswordToggle.kt       Show / hide icon for password fields
+
+usbserial/                Unmodified copy of usb-serial-for-android 3.9.0 (MIT): user-space drivers
+                          for CDC-ACM, CH34x, CP210x, FTDI and PL2303 over the Android USB host API
 ```
 
 ## Data flow
 
 ```
- network ──► Transport.read() ──► TerminalSession reader thread ──► Terminal.feed()
+ network / USB ──► Transport.read() ──► TerminalSession reader thread ──► Terminal.feed()
                                                                          │
  TerminalView.onDraw() ◄── invalidate (main thread) ◄────────────────────┘
        │
@@ -51,5 +56,10 @@ app/                      The Android application
 - Android does not load the Java 11+/15+ classes of JSch's multi-release jar, so `JschSetup` forces
   the Bouncy Castle implementations of Ed25519, Ed448 and X25519.
 - Generated ed25519 keys are written in the OpenSSH v1 format (the legacy PEM writer does not support EdDSA).
+- `SerialTransport` reads with a zero timeout (blocking `UsbRequest`): the library notes that
+  `bulkTransfer` with a short timeout loses data at high speeds. Closing the port, or the
+  `USB_DEVICE_DETACHED` broadcast, unblocks the read.
+- The USB permission request waits on a latch in the connecting thread, like the other `Prompter`
+  questions. The `PendingIntent` is mutable (Android 12+) and targets the app's own package (Android 14+).
 - Sessions survive activity recreation because they live in the `SessionManager` singleton for
   the life of the process; the foreground service keeps the process alive.

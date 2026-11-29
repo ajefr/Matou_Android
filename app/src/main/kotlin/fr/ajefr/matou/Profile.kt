@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import fr.ajefr.matou.core.SerialConfig
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -15,7 +16,9 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 enum class Protocol(val labelRes: Int, val defaultPort: Int) {
-    SSH(R.string.proto_ssh, 22), TELNET(R.string.proto_telnet, 23), RAW(R.string.proto_raw, 23);
+    SSH(R.string.proto_ssh, 22), TELNET(R.string.proto_telnet, 23), RAW(R.string.proto_raw, 23),
+    /** Port série sur adaptateur USB OTG : pas d'hôte ni de port réseau. */
+    SERIAL(R.string.proto_serial, 0);
 
     fun label(context: Context) = context.getString(labelRes)
 }
@@ -48,19 +51,44 @@ data class Profile(
     var swipeSendsArrows: Boolean = false,
     /** Journal de session : 0 = aucun, 1 = texte lisible, 2 = toute la sortie (brute). */
     var logMode: Int = 0,
+    /** Série : adaptateur choisi, « vid:pid » en hexadécimal (vide = premier adaptateur trouvé). */
+    var serialDevice: String = "",
+    /** Série : nom lisible de l'adaptateur, pour l'affichage. */
+    var serialDeviceName: String = "",
+    /** Série : numéro du port sur les adaptateurs à plusieurs ports (FT2232, CP2105…). */
+    var serialPort: Int = 0,
+    var baudRate: Int = 115200,
+    var dataBits: Int = 8,
+    /** Codes de SerialConfig : 0 = aucune, 1 = impaire, 2 = paire, 3 = mark, 4 = space. */
+    var parity: Int = SerialConfig.PARITY_NONE,
+    /** Codes de SerialConfig : 1, 2, ou 3 pour 1,5 bit. */
+    var stopBits: Int = SerialConfig.STOP_1,
+    var flowControl: SerialConfig.Flow = SerialConfig.Flow.NONE,
+    /** Affiche localement ce qui est tapé (appareils série qui ne renvoient pas l'écho). */
+    var localEcho: Boolean = false,
     var theme: String = Themes.DEFAULT.name,
     var fontSize: Float = 13f,
     var lastUsed: Long = 0,
 ) {
+    fun serialConfig() = SerialConfig(baudRate, dataBits, parity, stopBits, flowControl).sanitized()
+
     val summary: String
-        get() = buildString {
+        get() = if (protocol == Protocol.SERIAL) {
+            "serial  " + serialDeviceName.ifBlank { "USB" } + "  " + serialConfig().describe()
+        } else buildString {
             append(protocol.name.lowercase()).append("  ")
             if (username.isNotEmpty()) append(username).append('@')
             append(host)
             if (port != protocol.defaultPort) append(':').append(port)
         }
 
-    fun displayName() = name.ifBlank { if (username.isNotEmpty()) "$username@$host" else host }
+    fun displayName() = name.ifBlank {
+        when {
+            protocol == Protocol.SERIAL -> serialDeviceName.ifBlank { "USB" } + " " + baudRate
+            username.isNotEmpty() -> "$username@$host"
+            else -> host
+        }
+    }
 
     fun toJson() = JSONObject().apply {
         put("id", id); put("name", name); put("protocol", protocol.name); put("host", host); put("port", port)
@@ -68,7 +96,11 @@ data class Profile(
         put("keyPassphraseEnc", keyPassphraseEnc); put("startupCommands", startupCommands)
         put("loginPrompt", loginPrompt); put("passwordPrompt", passwordPrompt); put("forwards", forwards)
         put("keepAliveSec", keepAliveSec); put("legacyAlgorithms", legacyAlgorithms); put("termType", termType)
-        put("backspaceCtrlH", backspaceCtrlH); put("swipeSendsArrows", swipeSendsArrows); put("logMode", logMode); put("theme", theme); put("fontSize", fontSize.toDouble())
+        put("backspaceCtrlH", backspaceCtrlH); put("swipeSendsArrows", swipeSendsArrows); put("logMode", logMode)
+        put("serialDevice", serialDevice); put("serialDeviceName", serialDeviceName); put("serialPort", serialPort)
+        put("baudRate", baudRate); put("dataBits", dataBits); put("parity", parity); put("stopBits", stopBits)
+        put("flowControl", flowControl.name); put("localEcho", localEcho)
+        put("theme", theme); put("fontSize", fontSize.toDouble())
         put("lastUsed", lastUsed)
     }
 
@@ -93,15 +125,30 @@ data class Profile(
             backspaceCtrlH = o.optBoolean("backspaceCtrlH"),
             swipeSendsArrows = o.optBoolean("swipeSendsArrows"),
             logMode = o.optInt("logMode", 0).coerceIn(0, 2),
+            serialDevice = o.optString("serialDevice"),
+            serialDeviceName = o.optString("serialDeviceName"),
+            serialPort = o.optInt("serialPort", 0).coerceAtLeast(0),
+            baudRate = o.optInt("baudRate", 115200),
+            dataBits = o.optInt("dataBits", 8),
+            parity = o.optInt("parity", SerialConfig.PARITY_NONE),
+            stopBits = o.optInt("stopBits", SerialConfig.STOP_1),
+            flowControl = runCatching { SerialConfig.Flow.valueOf(o.optString("flowControl")) }.getOrDefault(SerialConfig.Flow.NONE),
+            localEcho = o.optBoolean("localEcho"),
             theme = o.optString("theme", Themes.DEFAULT.name),
             fontSize = o.optDouble("fontSize", 13.0).toFloat(),
             lastUsed = o.optLong("lastUsed"),
         )
 
-        /** « user@hôte:port », « ssh://… » ou « telnet://… » pour la connexion rapide. */
+        /** « user@hôte:port », « ssh://… », « telnet://… » ou « serial://115200 8N1 » pour la connexion rapide. */
         fun parseQuick(input: String): Profile? {
             var s = input.trim()
             if (s.isEmpty()) return null
+            if (s.startsWith("serial:", ignoreCase = true) || s.equals("serial", ignoreCase = true)) {
+                val rest = s.substringAfter(':', "").trimStart('/').trim()
+                val c = if (rest.isEmpty()) SerialConfig() else SerialConfig.parse(rest) ?: return null
+                return Profile(protocol = Protocol.SERIAL, port = 0, baudRate = c.baudRate, dataBits = c.dataBits,
+                    parity = c.parity, stopBits = c.stopBits, flowControl = c.flow)
+            }
             var proto = Protocol.SSH
             when {
                 s.startsWith("ssh://") -> s = s.removePrefix("ssh://")

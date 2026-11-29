@@ -75,11 +75,15 @@ class TerminalSession(private val context: Context, val profile: Profile) {
 
     private fun run(g: Int) {
         val p = profile
-        show("\u001b[2m" + context.getString(R.string.term_connecting, p.protocol.label(context), p.host, p.port) + "\u001b[0m\r\n")
+        val connecting = if (p.protocol == Protocol.SERIAL)
+            context.getString(R.string.term_opening_serial, p.serialDeviceName.ifBlank { "USB" }, p.serialConfig().describe())
+        else context.getString(R.string.term_connecting, p.protocol.label(context), p.host, p.port)
+        show("\u001b[2m$connecting\u001b[0m\r\n")
         val t: Transport = when (p.protocol) {
             Protocol.SSH -> SshTransport(context, p, SessionManager.prompter)
             Protocol.TELNET -> SocketTransport(p, telnet = true)
             Protocol.RAW -> SocketTransport(p, telnet = false)
+            Protocol.SERIAL -> SerialTransport(context, p)
         }
         try {
             t.connect(cols, rows)
@@ -193,7 +197,22 @@ class TerminalSession(private val context: Context, val profile: Profile) {
             return
         }
         val t = transport ?: return
+        if (profile.localEcho) echoLocally(data)
         writer.execute { runCatching { t.write(data) } }
+    }
+
+    /** Écho local (liaisons série muettes) : Entrée affichée comme retour à la ligne. */
+    private fun echoLocally(data: ByteArray) {
+        val out = java.io.ByteArrayOutputStream(data.size + 4)
+        for (b in data) {
+            when (b.toInt()) {
+                13 -> { out.write(13); out.write(10) }
+                127, 8 -> { out.write(8); out.write(32); out.write(8) }
+                else -> out.write(b.toInt())
+            }
+        }
+        synchronized(terminal) { terminal.feed(out.toByteArray(), 0, out.size()) }
+        postUpdate()
     }
 
     fun writeText(s: String) = write(s.toByteArray(Charsets.UTF_8))
